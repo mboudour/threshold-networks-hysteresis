@@ -45,7 +45,12 @@ spent in the multistart census (`13_multistart_counts.py`).
 | `12_asymmetric_cusps.py` | Cusps under asymmetric two-block coupling | Fig. 9 |
 | `13_multistart_counts.py` | Multistart census of stable quotient equilibria | Fig. 4 |
 | `14_stability_criteria.py` | Exact vs sufficient full-network stability criteria | Sec. 4.3 |
+| `15_sweep_robustness.py` | Sweep residuals and step-size halving | Sec. 4.4 |
+| `16_plateau_states.py` | Block activities and stability on hysteresis plateaus | Sec. 4.4 |
+| `17_cusp_acceptance.py` | Off-diagonal diagnostics of the continued cusps | App. C |
+| `18_cusp_highprecision.py` | 60-digit recomputation of the continued cusps | Fig. 8, App. C |
 
 `model.py` holds the threshold distributions and quotient utilities, `box.py` the explicit
 coupling threshold eta*(u, beta) of Corollary 4.8, and `networks.py` the network constructions and
-full-network solvers. Zachary's karate club is loaded from NetworkX.
+full-network solvers. Zachary's karate club is loaded from NetworkX; the realized block-model network is saved in
+`computations/outputs/sbm_adjacency.csv` and `sbm_blocks.csv`.

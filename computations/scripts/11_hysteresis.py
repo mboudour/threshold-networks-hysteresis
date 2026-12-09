@@ -5,7 +5,8 @@ Each block a receives the stimulus u + theta_a (block-specific exposure offsets)
 With theta = 0 the homogeneous set is invariant and the sweep reproduces Kaye's scalar
 loop exactly; with theta != 0 and weak interblock coupling the loop becomes a staircase.
 At each step the state is relaxed by integrating the full network ODE to t = 200 from
-the state reached at the previous step (step size du = 0.005).
+the state reached at the previous step (step size du = 0.005), extended to t = 2000 until the
+equilibrium residual is below 1e-9 or stops decreasing.
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ FIGURE_DIR = PROJECT_DIR / "manuscript" / "figures"
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from model import GammaThreshold  # noqa: E402
-from networks import karate_network, relax, scaled_matrix, synthetic_sbm  # noqa: E402
+from networks import karate_network, relax, residual, scaled_matrix, synthetic_sbm  # noqa: E402
 
 BETA = 6.0
 DU = 0.005
@@ -38,7 +39,15 @@ def sweep(A, labels, kappa, theta_blocks, dist):
     for direction, grid in (("up", U_GRID), ("down", U_GRID[::-1])):
         for u in grid:
             x = relax(x, u, BETA, W, dist, theta, T=200.0)
-            row = {"direction": direction, "u": float(u), "mean": float(x.mean())}
+            res = residual(x, u, BETA, W, dist, theta)
+            while res > 1e-9:  # extend integration until equilibrated
+                x = relax(x, u, BETA, W, dist, theta, T=2000.0)
+                new = residual(x, u, BETA, W, dist, theta)
+                if new >= 0.9 * res:
+                    res = new
+                    break
+                res = new
+            row = {"direction": direction, "u": float(u), "mean": float(x.mean()), "residual": float(res)}
             for a in range(int(labels.max()) + 1):
                 row[f"block{a + 1}"] = float(x[labels == a].mean())
             rows.append(row)

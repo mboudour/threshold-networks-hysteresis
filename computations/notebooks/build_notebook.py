@@ -81,20 +81,23 @@ print('nu = D        =', sp.series(sp.expand(D.subs(blow)), t, 0, 2).removeO())"
 Esc = sp.series(E.subs(blow), t, 0, 7).removeO().expand()
 Phi = sp.Matrix([[sp.diff(Usc, Z), sp.diff(Usc, Y)], [sp.diff(Esc, Z), sp.diff(Esc, Y)]]).det()
 k = sp.Matrix([sp.diff(Esc, Y), -sp.diff(Esc, Z)])
-D2 = (k.T*sp.hessian(Phi, (Z, Y))*k)[0]
+Lk = lambda g: k[0]*sp.diff(g, Z) + k[1]*sp.diff(g, Y)   # derivative along the kernel field
+D2 = sp.expand(Lk(Lk(Phi)))                               # iterated derivative L_k^2 Phi
 def lead_t(expr, order=18):
     s = sp.series(sp.expand(expr), t, 0, order).removeO().expand()
     for p in range(order):
         c = s.coeff(t, p)
         if sp.simplify(c) != 0:
             return p, c
-on_cusp = {Y**2: Ys2, Z: -f3*Ys2/(8*f2)}
+on_cusp_eval = lambda e: sp.factor(sp.rem(sp.expand(sp.expand(e).subs(Z, -f3*Ys2/(8*f2))), Y**2 - Ys2, Y))
 p2, c2 = lead_t(D2)
 pY, cY = lead_t(sp.diff(Phi, Y))
-print('D_k^2 Phi: order', p2, ' coefficient on cusp', sp.factor(sp.expand(c2).subs(on_cusp)))
-print('Phi_Y   : order', pY, ' coefficient on cusp', sp.factor(sp.expand(cY).subs(on_cusp)))"""),
-    md("""The printed coefficients are $\\tfrac{5}{216}\\beta_c^4f_2^4Y^3$ at order $t^{12}$ (nonzero) and
-$f_2/3$ at order $t^6$, as stated in the proof."""),
+print('L_k^2 Phi: order', p2, ' coefficient on cusp', on_cusp_eval(c2))
+print('Phi_Y   : order', pY, ' coefficient on cusp', on_cusp_eval(cY))"""),
+    md("""The iterated derivative along the kernel field has leading coefficient
+$-\\tfrac{2}{27}\\beta_c^2f_2^3Y$, which equals $\\tfrac{1}{27}\\beta_c^4f_2^4Y^3$ on the cusp branch
+(where $Y^2=-2/(\\beta_c^2f_2)$), at order $t^{12}$, and $\\Phi_Y$ has coefficient $f_2/3$ at order $t^6$,
+as stated in the proof."""),
 ]
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"}})
