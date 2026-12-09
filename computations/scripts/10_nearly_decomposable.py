@@ -116,6 +116,10 @@ def main() -> None:
             nx.draw_networkx_nodes(G, pos, nodelist=nodes, node_shape=shapes[f], ax=ax, node_size=70,
                                    node_color=[x[i] for i in nodes], cmap="viridis", vmin=0, vmax=1,
                                    edgecolors="black", linewidths=0.4)
+        node9 = 8  # Zachary's member 9 (NetworkX node 8)
+        nx.draw_networkx_nodes(G, pos, nodelist=[node9], node_shape=shapes[int(lab_k[node9])], ax=ax, node_size=110,
+                               node_color=[x[node9]], cmap="viridis", vmin=0, vmax=1,
+                               edgecolors="#d62728", linewidths=1.8)
         ax.set_title(f"({'cd'[col]}) Stable split state {col + 1}")
         ax.axis("off")
     sm = plt.cm.ScalarMappable(cmap="viridis", norm=plt.Normalize(0, 1))

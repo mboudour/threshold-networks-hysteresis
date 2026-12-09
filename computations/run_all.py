@@ -14,7 +14,6 @@ SCRIPTS = [
     "04_multicommunity.py",
     "05_cusp_genericity.py",
     "06_equitable_reduction.py",
-    "07_symbolic_asymptotics.py",
     "08_weak_coupling_check.py",
     "10_nearly_decomposable.py",
     "11_hysteresis.py",

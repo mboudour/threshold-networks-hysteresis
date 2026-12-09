@@ -194,7 +194,20 @@ def main() -> None:
 
     fig2, ax = plt.subplots(figsize=(4.0, 3.2), constrained_layout=True)
     if len(fold):
-        sc = ax.scatter(fold["epsilon"], fold["u"], c=2.0 * np.abs(fold["difference"]), s=7, cmap="viridis", linewidths=0)
+        from matplotlib.collections import LineCollection
+        norm = plt.Normalize(float(2.0 * np.abs(fold["difference"]).min()), float(2.0 * np.abs(fold["difference"]).max()))
+        u_cusp = float(cusp["u"]) if "u" in cusp else float(fold.loc[fold["epsilon"].idxmax(), "u"])
+        sc = None
+        for upper in (True, False):
+            part = fold[(fold["u"] >= u_cusp) == upper].sort_values("epsilon")
+            if len(part) < 2:
+                continue
+            pts = np.column_stack([part["epsilon"], part["u"]])
+            segs = np.stack([pts[:-1], pts[1:]], axis=1)
+            lc = LineCollection(segs, cmap="viridis", norm=norm, linewidths=2.2)
+            lc.set_array(2.0 * np.abs(part["difference"].to_numpy()[:-1]))
+            sc = ax.add_collection(lc)
+        ax.autoscale()
         fig2.colorbar(sc, ax=ax, label=r"block contrast $|x_1-x_2|$")
     ax.scatter([cusp["epsilon"]], [cusp["u"]], marker="*", s=90, color="#b23a48", edgecolor="white", linewidth=0.5, zorder=5)
     ax.set(xlabel=r"interblock coupling $\varepsilon$", ylabel=r"stimulus $u$", title=r"Mixed-state fold set at $\beta=4$")

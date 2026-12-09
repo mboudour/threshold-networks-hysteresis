@@ -18,12 +18,13 @@ OUT = SCRIPT_DIR.parents[0] / "outputs"
 sys.path.insert(0, str(SCRIPT_DIR))
 from model import GammaThreshold, LogisticThreshold, NormalThreshold, scalar_cusp, two_community_field_quantities  # noqa: E402
 
-DISTS = {d.name: d for d in (GammaThreshold(), LogisticThreshold(), NormalThreshold())}
+DISTS = {d.name: d for d in (GammaThreshold(),)}  # logistic/normal: see 18_cusp_highprecision.py
 
 
 def main() -> None:
     data = pd.read_csv(OUT / "heterogeneous_cusp_scaling.csv")
     rows = []
+    data = data[data["distribution"].isin(DISTS)]
     for _, r in data.iterrows():
         dist = DISTS[r["distribution"]]
         sc = scalar_cusp(dist)

@@ -21,7 +21,10 @@ def sweep(A,lab,k,th,du,T):
         m=np.array(m); idx=np.flatnonzero(abs(np.diff(m))>0.05); out[dirn]=[round(g[i+1],4) for i in idx]
     return out,maxres,ext
 A,lab=synthetic_sbm(); Ak,labk,_=karate_network()
+import pandas as pd; rows=[]
 for name,AA,LL,th in [('syn',A,lab,(-0.2,0,0.2)),('kar',Ak,labk,(-0.2,0.2))]:
     for k in [0.1,1.0]:
         for du,T in [(0.005,200),(0.0025,400)]:
             o,mr,ext=sweep(AA,LL,k,th,du,T); print(name,k,du,T,o,'maxres %.1e'%mr,'extended',ext,flush=True)
+            rows.append({'network':name,'kappa':k,'du':du,'T':T,'up_jumps':' '.join(f'{v:.4f}' for v in o['up']),'down_jumps':' '.join(f'{v:.4f}' for v in o['down']),'max_residual':mr,'extensions':ext})
+pd.DataFrame(rows).to_csv('../outputs/sweep_robustness.csv',index=False)
