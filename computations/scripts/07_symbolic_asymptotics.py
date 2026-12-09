@@ -64,6 +64,9 @@ def main() -> None:
         [sp.diff(Escaled, AA), sp.diff(Escaled, SS)],
     ]))
     k_scaled = sp.Matrix([sp.diff(Escaled, SS), -sp.diff(Escaled, AA)])
+    # Frozen-kernel Hessian k^T (D^2 Phi) k. This is NOT the Whitney test quantity used in the paper;
+    # the iterated kernel-field derivative L_k^2 Phi (coefficient 1/27, eq. 34) is computed in
+    # notebooks/cusp_asymptotics.ipynb.
     directional_second_scaled = (k_scaled.T * sp.hessian(Phi_scaled, (AA, SS)) * k_scaled)[0]
     D2_power, D2_coefficient = leading(directional_second_scaled, t, order=18)
     gradA_power, gradA_coefficient = leading(sp.diff(Phi_scaled, AA), t, order=18)
@@ -91,8 +94,8 @@ def main() -> None:
         f"R coefficient: {sp.sstr(R_coefficient)}",
         f"K leading order: t^{K_power}",
         f"K coefficient: {sp.sstr(K_coefficient)}",
-        f"Scaled-coordinate D_k^2 Phi leading order: t^{D2_power}",
-        f"Scaled-coordinate coefficient on leading cusp solution: {sp.sstr(D2_on_cusp)}",
+        f"Scaled-coordinate frozen-kernel Hessian k^T D^2Phi k leading order: t^{D2_power}",
+        f"Frozen-kernel Hessian coefficient on leading cusp solution (not the Whitney test; see notebook): {sp.sstr(D2_on_cusp)}",
         f"Phi_A leading order t^{gradA_power}, cusp coefficient: {sp.sstr(gradA_on_cusp)}",
         f"Phi_S leading order t^{gradS_power}, cusp coefficient: {sp.sstr(gradS_on_cusp)}",
         f"Checks: {checks}",

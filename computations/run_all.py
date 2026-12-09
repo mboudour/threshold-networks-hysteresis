@@ -22,6 +22,10 @@ SCRIPTS = [
     "13_multistart_counts.py",
     "04_multicommunity.py",
     "14_stability_criteria.py",
+    "15_sweep_robustness.py",
+    "16_plateau_states.py",
+    "17_cusp_acceptance.py",
+    "18_cusp_highprecision.py",
 ]
 
 
